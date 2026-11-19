@@ -65,53 +65,41 @@ class DependencyRules:
         if not shutil.which("pip-audit"):
             return []
 
-        path = Path(project_path)
-        req_file = self._find_or_export_requirements(path)
-        if not req_file:
-            return []
-
-        try:
-            data = self._run_pip_audit(req_file)
-        finally:
-            # Clean up temp file if we created one
-            if req_file and str(req_file).startswith(tempfile.gettempdir()):
-                req_file.unlink(missing_ok=True)
-
+        data = self._audit_requirements(Path(project_path))
         if data is None:
             return []
         return self._build_vuln_diagnostics(data)
 
-    def _find_or_export_requirements(self, path: Path) -> Path | None:
-        # Try existing requirements.txt
-        for name in ["requirements.txt", "requirements.lock"]:
-            req = path / name
-            if req.exists():
-                return req
+    def _audit_requirements(self, path: Path) -> dict | None:
+        for name in ("requirements.txt", "requirements.lock"):
+            requirements = path / name
+            if requirements.is_file():
+                return self._run_pip_audit(requirements)
 
-        # Try uv export
-        if shutil.which("uv") and (path / "pyproject.toml").exists():
-            try:
-                tmp = Path(tempfile.gettempdir()) / "pycodegate-reqs.txt"
-                result = subprocess.run(
-                    [
-                        "uv",
-                        "export",
-                        "--no-dev",
-                        "--no-editable",
-                        "--no-emit-project",
-                        "--format",
-                        "requirements-txt",
-                        "--quiet",
-                    ],
-                    capture_output=True,
-                    text=True,
-                    timeout=30,
-                    cwd=str(path),
-                )
-                if result.returncode == 0 and result.stdout.strip():
-                    tmp.write_text(result.stdout)
-                    return tmp
-            except (subprocess.TimeoutExpired, OSError):
-                pass
-
-        return None
+        if not shutil.which("uv") or not (path / "pyproject.toml").is_file():
+            return None
+        try:
+            result = subprocess.run(
+                [
+                    "uv",
+                    "export",
+                    "--no-dev",
+                    "--no-editable",
+                    "--no-emit-project",
+                    "--format",
+                    "requirements-txt",
+                    "--quiet",
+                ],
+                capture_output=True,
+                text=True,
+                timeout=30,
+                cwd=str(path),
+            )
+            if result.returncode or not result.stdout.strip():
+                return None
+            with tempfile.TemporaryDirectory(prefix="pycodegate-") as directory:
+                requirements = Path(directory) / "requirements.txt"
+                requirements.write_text(result.stdout, encoding="utf-8")
+                return self._run_pip_audit(requirements)
+        except (subprocess.TimeoutExpired, OSError):
+            return None
