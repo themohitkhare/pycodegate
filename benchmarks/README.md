@@ -41,6 +41,10 @@ Use the Python version recorded in a result when reproducing its timings.
 uv run --frozen --python 3.12 python benchmarks/compare_scans.py --output /tmp/scan-performance.json
 ```
 
+The [benchmark report](results/shared-lint-ast.md) includes a shareable chart,
+raw samples and output comparisons against v0.5.0. To include the default
+dead-code pass in a timing run, add `--with-dead-code`.
+
 The [manifest](scan_corpus.json) pins five PyPI source archives by URL and
 SHA-256. The runner verifies each download and extracts it into a temporary
 directory. Each sample launches a fresh Python process and runs the CLI with

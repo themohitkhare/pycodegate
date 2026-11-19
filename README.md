@@ -21,6 +21,8 @@ PyCodeGate detects the project's framework, Python version, package manager, and
 
 The lint pass runs alongside project-wide import and structure checks, dead-code analysis with [Vulture](https://github.com/jendrikseipp/vulture), and optional dependency auditing with [pip-audit](https://github.com/pypa/pip-audit).
 
+On five pinned PyPI projects, sharing syntax trees reduced default CLI scan time by 19.0% compared with v0.5.0 on an Apple M4, measured by the sum of per-project medians. [Benchmark results and reproduction steps](benchmarks/results/shared-lint-ast.md)
+
 PyCodeGate is **precision-first**: it is meant to stay quiet on idiomatic, correct code so that a finding always means something. Test files only receive rules that make sense for tests (asserts, long fixtures, and long test functions are not flagged), and generated or non-source trees — `migrations`, `examples`, `docs`, and vendored directories — are skipped. The rule set is benchmarked against a corpus of respected PyPI packages (see [`benchmarks/`](benchmarks/)) to keep false positives down.
 
 Findings are filtered through your configuration and scored using a **weighted category-budget system**. Each category has a maximum deduction budget proportional to its weight. Within a category the top 3 findings apply at full cost; additional findings apply diminishing returns (10% each), so fixing the worst issues always moves the needle. The final result is a **0–100 health score** with a label: Excellent (90+), Great (75–89), Needs work (50–74), or Critical (<50).
