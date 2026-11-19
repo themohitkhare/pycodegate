@@ -34,6 +34,8 @@ checks, configured boundary checks, and an exact baseline comparison across the
 
 ## Scan performance and output parity
 
+The Rust CLI comparison includes default and lint-only timings, a five-repository diagnostic comparison and a replay of 29 pinned packages. [Rust CLI benchmark](results/rust-cli.md)
+
 Run the comparison on a quiet machine with Git, uv, and network access. The
 default compares the scanner at tag `v0.5.0` with a snapshot of the working
 `src/` tree. Pass `--candidate-ref` and `--baseline-ref` to select commits.

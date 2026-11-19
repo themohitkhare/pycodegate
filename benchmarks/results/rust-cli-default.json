@@ -1,0 +1,311 @@
+{
+  "started_at": "2026-11-19T06:12:50.319438+00:00",
+  "environment": {
+    "python": "3.12.16",
+    "implementation": "CPython",
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "cpu": "Apple M4",
+    "logical_cpus": 10,
+    "dependencies": {
+      "click": "8.3.1",
+      "rich": "14.3.3",
+      "vulture": "2.15"
+    },
+    "uv_lock_sha256": "48967a27c44dde7402b49776f44d76878be8c1d7f2d0e3f61749c97b73f9a039"
+  },
+  "scanners": {
+    "baseline": {
+      "ref": "5a0a1ed",
+      "head_commit": "5a0a1ed3022dfe765e823c82663cde5dcdc5074e",
+      "source_sha256": "c03da489e6656f4e7a07a8df53faf4b335bfeb96844086db8bb94d0715d74827"
+    },
+    "candidate": {
+      "binary_sha256": "c894fa3a4dfb98948581b0a47320aeb936444a5db478bf76c079879c622c8e56"
+    }
+  },
+  "flags": [
+    "--json"
+  ],
+  "hash_seed": 0,
+  "pip_audit": false,
+  "warmups_per_scanner": 1,
+  "measured_pairs": 4,
+  "packages": {
+    "requests": {
+      "url": "https://files.pythonhosted.org/packages/ac/c3/e2a2b89f2d3e2179abd6d00ebd70bff6273f37fb3e0cc209f48b39d00cbf/requests-2.34.2.tar.gz",
+      "sha256": "f288924cae4e29463698d6d60bc6a4da69c89185ad1e0bcc4104f584e960b9ed",
+      "samples": [
+        {
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "wall_seconds": {
+            "baseline": 0.6170110000002751,
+            "candidate": 0.13379508400066698
+          }
+        },
+        {
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "wall_seconds": {
+            "candidate": 0.1268314589997317,
+            "baseline": 0.6164592499990249
+          }
+        },
+        {
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "wall_seconds": {
+            "baseline": 0.6346414579984412,
+            "candidate": 0.1293105419990752
+          }
+        },
+        {
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "wall_seconds": {
+            "candidate": 0.12905058300020755,
+            "baseline": 0.6138259579984151
+          }
+        }
+      ],
+      "median_seconds": {
+        "baseline": 0.61673512499965,
+        "candidate": 0.12918056249964138
+      },
+      "speedup": 4.774209935812612,
+      "files": 35,
+      "score": 64,
+      "findings": 226,
+      "output_sha256": "1b7653fc4a2e47783fc0f9738c5b852ec587bbe5e71cda1fa1d1940f1f1e10cc"
+    },
+    "flask": {
+      "url": "https://files.pythonhosted.org/packages/26/00/35d85dcce6c57fdc871f3867d465d780f302a175ea360f62533f12b27e2b/flask-3.1.3.tar.gz",
+      "sha256": "0ef0e52b8a9cd932855379197dd8f94047b359ca0a78695144304cb45f87c9eb",
+      "samples": [
+        {
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "wall_seconds": {
+            "baseline": 0.8439683329997933,
+            "candidate": 0.16175183300038043
+          }
+        },
+        {
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "wall_seconds": {
+            "candidate": 0.15927062499940803,
+            "baseline": 0.8465789579986449
+          }
+        },
+        {
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "wall_seconds": {
+            "baseline": 0.8451107500004582,
+            "candidate": 0.15982454099867027
+          }
+        },
+        {
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "wall_seconds": {
+            "candidate": 0.16088508299981186,
+            "baseline": 0.8455075000001671
+          }
+        }
+      ],
+      "median_seconds": {
+        "baseline": 0.8453091250003126,
+        "candidate": 0.16035481199924106
+      },
+      "speedup": 5.27149210217847,
+      "files": 65,
+      "score": 69,
+      "findings": 370,
+      "output_sha256": "56df60c415f2d4c54f57d42ee78eb2c7f9e1f1bb80dbc4a498c8619c48cfabd1"
+    },
+    "click": {
+      "url": "https://files.pythonhosted.org/packages/45/37/edbf1b0707709013c0cf2e8317e03d97ed29bf4cac709fe328904ae92a38/click-8.5.1.tar.gz",
+      "sha256": "9bbfada76703fd1d784b83eea012e3e8c6a001a876543ef104fa56aaaeb072b4",
+      "samples": [
+        {
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "wall_seconds": {
+            "baseline": 1.4435804169988842,
+            "candidate": 0.2543141670012119
+          }
+        },
+        {
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "wall_seconds": {
+            "candidate": 0.24900279200119257,
+            "baseline": 1.4042460000000574
+          }
+        },
+        {
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "wall_seconds": {
+            "baseline": 1.4026787080001668,
+            "candidate": 0.25706595800147625
+          }
+        },
+        {
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "wall_seconds": {
+            "candidate": 0.25841562499954307,
+            "baseline": 1.3954421660000662
+          }
+        }
+      ],
+      "median_seconds": {
+        "baseline": 1.403462354000112,
+        "candidate": 0.2556900625013441
+      },
+      "speedup": 5.4889202195440605,
+      "files": 76,
+      "score": 67,
+      "findings": 186,
+      "output_sha256": "43177d8df3cf3d8652ca9570d7d34fc5d7af876fd90034c43f4048d95a1d8da6"
+    },
+    "httpx": {
+      "url": "https://files.pythonhosted.org/packages/b1/df/48c586a5fe32a0f01324ee087459e112ebb7224f646c0b5023f5e79e9956/httpx-0.28.1.tar.gz",
+      "sha256": "75e98c5f16b0f35b567856f597f06ff2270a374470a5c2392242528e3e3e42fc",
+      "samples": [
+        {
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "wall_seconds": {
+            "baseline": 0.9462490000005346,
+            "candidate": 0.18562187499992433
+          }
+        },
+        {
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "wall_seconds": {
+            "candidate": 0.18555408300017007,
+            "baseline": 0.9764619170000515
+          }
+        },
+        {
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "wall_seconds": {
+            "baseline": 0.9557982920014183,
+            "candidate": 0.18644620799932454
+          }
+        },
+        {
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "wall_seconds": {
+            "candidate": 0.17990199999985634,
+            "baseline": 0.9517447910002375
+          }
+        }
+      ],
+      "median_seconds": {
+        "baseline": 0.9537715415008279,
+        "candidate": 0.1855879790000472
+      },
+      "speedup": 5.139188144834453,
+      "files": 60,
+      "score": 70,
+      "findings": 173,
+      "output_sha256": "792377ef5918aacb20eae803c23bac0bae2f6abd7f0cfcb2338428b4b53d9667"
+    },
+    "pytest": {
+      "url": "https://files.pythonhosted.org/packages/79/42/bb4641652e58dedeac2ec51abc1f8cae4fee4ec63899a0999016229a0f2a/pytest-9.2.0.tar.gz",
+      "sha256": "97c4f3b1f3c7414aa36465e09b8220f1d03627993bd51b1282e193753c80557b",
+      "samples": [
+        {
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "wall_seconds": {
+            "baseline": 4.8915412919996015,
+            "candidate": 0.8650870839992422
+          }
+        },
+        {
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "wall_seconds": {
+            "candidate": 0.8564794169997185,
+            "baseline": 4.949308167000709
+          }
+        },
+        {
+          "order": [
+            "baseline",
+            "candidate"
+          ],
+          "wall_seconds": {
+            "baseline": 4.928248959000484,
+            "candidate": 0.8758775000005699
+          }
+        },
+        {
+          "order": [
+            "candidate",
+            "baseline"
+          ],
+          "wall_seconds": {
+            "candidate": 0.8701623749984719,
+            "baseline": 4.928224208000756
+          }
+        }
+      ],
+      "median_seconds": {
+        "baseline": 4.92823658350062,
+        "candidate": 0.867624729498857
+      },
+      "speedup": 5.6801476674681535,
+      "files": 253,
+      "score": 30,
+      "findings": 1456,
+      "output_sha256": "36c5661ce36acac7ccc47c39a4bb403b0264dd8b2542e0675d6c453b579670a5"
+    }
+  }
+}

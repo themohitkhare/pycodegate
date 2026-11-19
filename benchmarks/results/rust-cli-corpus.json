@@ -1,0 +1,208 @@
+{
+  "packages": {
+    "aiohttp": {
+      "files": 144,
+      "findings": 430,
+      "output_sha256": "15a43dc2a37654f1c38a58cd2e89459042011403958ca8964043f4e740d7cedd",
+      "score": 44,
+      "source_distribution": "aiohttp-3.14.5"
+    },
+    "attrs": {
+      "files": 53,
+      "findings": 54,
+      "output_sha256": "5f2dc603b04971ddba8a96e7b77b078072373b121b0a94bcad68cd120f89fb79",
+      "score": 77,
+      "source_distribution": "attrs-26.1.0"
+    },
+    "beautifulsoup4": {
+      "files": 38,
+      "findings": 90,
+      "output_sha256": "1278627af6b317a72a4bc85182aefaf0a8aac5091212afe9d026e0a45a876b0b",
+      "score": 72,
+      "source_distribution": "beautifulsoup4-4.15.0"
+    },
+    "black": {
+      "files": 366,
+      "findings": 394,
+      "output_sha256": "cff44954955913731415cd99a78c4705022089570e3943dac1452b37c9175656",
+      "score": 35,
+      "source_distribution": "black-26.10.1"
+    },
+    "celery": {
+      "files": 406,
+      "findings": 472,
+      "output_sha256": "2514fada4c9278e5cc29db09922409d9efbc2418492f1913766acc4ebb6d45ce",
+      "score": 37,
+      "source_distribution": "celery-5.7.0"
+    },
+    "click": {
+      "files": 76,
+      "findings": 102,
+      "output_sha256": "d68f74c86cb3792981bc7d0d01ebe2d2f4a06c712d889cf78dd0f95ad9e09281",
+      "score": 72,
+      "source_distribution": "click-8.5.1"
+    },
+    "django": {
+      "files": 2592,
+      "findings": 969,
+      "output_sha256": "12ca999f6e8335f442ac92b8a7e894257e29b92c0b9336e7007f2e72192c4612",
+      "score": 33,
+      "source_distribution": "django-6.1.3"
+    },
+    "fastapi": {
+      "files": 746,
+      "findings": 2392,
+      "output_sha256": "3762a876c3ec5ded2f0afa76ff8a0f6dbf409ee33f5002ed8276c4d78fb56e68",
+      "score": 53,
+      "source_distribution": "fastapi-0.165.0"
+    },
+    "flask": {
+      "files": 65,
+      "findings": 61,
+      "output_sha256": "f0793894f961e9289046a52bbefe979f31bfad3a14f385ee59ba2ce5d23c3666",
+      "score": 74,
+      "source_distribution": "flask-3.1.3"
+    },
+    "httpx": {
+      "files": 60,
+      "findings": 110,
+      "output_sha256": "08a1910ba7444afcbe105641f9ee3209390aff08dad287b954800112a15c5794",
+      "score": 74,
+      "source_distribution": "httpx-0.28.1"
+    },
+    "isort": {
+      "files": 110,
+      "findings": 144,
+      "output_sha256": "4a20fc7b58aaa72823ab90a615888559e4f7e636a7bde1d09f2c70623befb0f4",
+      "score": 70,
+      "source_distribution": "isort-9.0.2"
+    },
+    "jinja2": {
+      "files": 49,
+      "findings": 104,
+      "output_sha256": "f5c27eb4e375adf73fc32ac614babb95692d402c7a33eb46bc4a5694dc864be2",
+      "score": 64,
+      "source_distribution": "jinja2-3.1.6"
+    },
+    "loguru": {
+      "files": 19,
+      "findings": 60,
+      "output_sha256": "1cd061e8d0ffd6f03b699b51f4c5dab540598d059a4d83fe2cab3724e9ec81ce",
+      "score": 67,
+      "source_distribution": "loguru-0.8.0"
+    },
+    "numpy": {
+      "files": 1046,
+      "findings": 2930,
+      "output_sha256": "06f57f382e6ce7c821a156c60b77802507e07bcf2af6f08c82bb36814b3a8d77",
+      "score": 22,
+      "source_distribution": "numpy-2.5.5"
+    },
+    "pandas": {
+      "files": 1448,
+      "findings": 3210,
+      "output_sha256": "034d9e7fdac146867bdaf5838510eb92f3c6822099fce463070e7592f462d3ec",
+      "score": 20,
+      "source_distribution": "pandas-3.1.1"
+    },
+    "pillow": {
+      "files": 292,
+      "findings": 666,
+      "output_sha256": "5914eca91a3121bbe3f78f0905ab93a9e8e446590ca850e343d9c52228d061d2",
+      "score": 45,
+      "source_distribution": "pillow-13.0.0"
+    },
+    "pydantic": {
+      "files": 324,
+      "findings": 720,
+      "output_sha256": "be39857ed0c412e80b143a26c5fc8affbea0c55285cf8e0d88fa3d1dda36f1c9",
+      "score": 35,
+      "source_distribution": "pydantic-2.14.3"
+    },
+    "pytest": {
+      "files": 253,
+      "findings": 1168,
+      "output_sha256": "aff3521be7df23645e0777738cc2fed8bdae45b4834517aae7dd17b9dcf88a66",
+      "score": 35,
+      "source_distribution": "pytest-9.2.0"
+    },
+    "pyyaml": {
+      "files": 44,
+      "findings": 127,
+      "output_sha256": "dda76a969205ff153ec2a065a1793c8f22243854d260be84952420f1159d8788",
+      "score": 58,
+      "source_distribution": "pyyaml-6.0.3"
+    },
+    "redis": {
+      "files": 267,
+      "findings": 1143,
+      "output_sha256": "73b37805d6549829211d43371a763264899f3b495b3756f9e4592a7f152baa01",
+      "score": 43,
+      "source_distribution": "redis-8.1.0"
+    },
+    "requests": {
+      "files": 35,
+      "findings": 169,
+      "output_sha256": "69d871b0362bf03ec864c0d38134c6a8d5f0459b8c3d9de1738930f5a94b7ae3",
+      "score": 68,
+      "source_distribution": "requests-2.34.2"
+    },
+    "rich": {
+      "files": 100,
+      "findings": 273,
+      "output_sha256": "d1b9939f5a27d96f8b9c6b88de4d7deae92aac45c0be0db3a942b968001b7b71",
+      "score": 58,
+      "source_distribution": "rich-15.0.0"
+    },
+    "scrapy": {
+      "files": 538,
+      "findings": 417,
+      "output_sha256": "89de3f70ada9fdfd1e547509d499da247ad67a7b2209bfefef9401645c19eb02",
+      "score": 45,
+      "source_distribution": "scrapy-2.20.0"
+    },
+    "sqlalchemy": {
+      "files": 603,
+      "findings": 2259,
+      "output_sha256": "9588eccb6ddbfd146d52b864c0f64589633a1db5495bd3a4b74b128355861fbe",
+      "score": 22,
+      "source_distribution": "sqlalchemy-2.1.9"
+    },
+    "starlette": {
+      "files": 84,
+      "findings": 162,
+      "output_sha256": "353eab7967a65e2c13619188edf858131a217deecb8cec0586f019e189c566a0",
+      "score": 71,
+      "source_distribution": "starlette-1.10.0"
+    },
+    "tornado": {
+      "files": 77,
+      "findings": 309,
+      "output_sha256": "96cbbe9ad36dfeb4ee35a392dcb97439f1e2e3631a41317c3646d09403473777",
+      "score": 41,
+      "source_distribution": "tornado-6.6.1"
+    },
+    "typer": {
+      "files": 339,
+      "findings": 155,
+      "output_sha256": "e213204b7a234ddbfe5744f66272a94b3652274c1b0189a0c5b6bd7caf50541b",
+      "score": 66,
+      "source_distribution": "typer-0.29.2"
+    },
+    "urllib3": {
+      "files": 80,
+      "findings": 144,
+      "output_sha256": "2012ff9f4d000a5e6967ae3c66222294ea8f7f09a9d6a1619cb9c674ca220c67",
+      "score": 71,
+      "source_distribution": "urllib3-2.8.0"
+    },
+    "werkzeug": {
+      "files": 84,
+      "findings": 156,
+      "output_sha256": "87affd36f61f778744832606f681cfb6a04d601ae83920b69f69d78397673409",
+      "score": 59,
+      "source_distribution": "werkzeug-3.1.9"
+    }
+  },
+  "with_dead_code": false
+}

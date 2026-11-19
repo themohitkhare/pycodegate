@@ -63,6 +63,8 @@ uv run ./target/release/pycodegate /path/to/project --json
 cargo install --path rust --locked
 ```
 
+On five pinned packages the Rust CLI completed default scans 5.47× faster on an Apple M4, with identical findings and scores on those workloads. [Timings, compatibility and reproduction steps](benchmarks/results/rust-cli.md)
+
 The Python distribution supplies the Python CLI and the `pycodegate.api.diagnose` API. The Cargo installation supplies a command of the same name. Use the explicit binary path when comparing them. The native parser accepts syntax from multiple Python 3 versions. Files with invalid or version-specific syntax can produce different results from the interpreter running the Python implementation.
 
 ## Quick Start
