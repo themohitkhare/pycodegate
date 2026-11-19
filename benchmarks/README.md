@@ -5,9 +5,9 @@ PyCodeGate against the source of widely used, idiomatic PyPI packages and report
 the findings per rule. A rule that fires heavily here is a false-positive suspect.
 
 ```bash
-python benchmarks/run_corpus.py                 # default corpus, lint only
-python benchmarks/run_corpus.py --with-dead-code
-python benchmarks/run_corpus.py flask django    # a custom package list
+uv run --frozen python benchmarks/run_corpus.py
+uv run --frozen python benchmarks/run_corpus.py --with-dead-code
+uv run --frozen python benchmarks/run_corpus.py flask django
 ```
 
 Source distributions are fetched from PyPI into `benchmarks/.corpus/` (git-ignored)
@@ -61,3 +61,23 @@ including scores, project metadata, and the full list of reported diagnostics.
 The comparison sorts diagnostics and omits the version and elapsed-time fields.
 A mismatch fails the command. This checks compatibility with the baseline.
 Assessing the precision of the findings requires labeled examples.
+
+To check output parity across the full corpus without collecting timings,
+run the current harness against both scanner revisions using the same cached
+sources and Python environment. The published run used Python 3.12.16 with
+the optional `pip-audit` executable absent from PATH.
+
+```bash
+baseline_checkout=$(mktemp -d)
+git worktree add --detach "$baseline_checkout" v0.5.0
+PYTHONPATH="$baseline_checkout/src" uv run --frozen python benchmarks/run_corpus.py --snapshot /tmp/corpus-baseline.json
+uv run --frozen python benchmarks/run_corpus.py --snapshot /tmp/corpus-candidate.json
+diff -u /tmp/corpus-baseline.json /tmp/corpus-candidate.json
+git worktree remove "$baseline_checkout"
+```
+
+The snapshot records each extracted distribution's name, score, source file
+count, finding count, and SHA-256 of its normalized CLI JSON. Paths under the
+scan root are project-relative, diagnostics retain duplicates and are sorted,
+and only the scanner version and elapsed time are omitted. The full-corpus
+runner reuses the source versions already present in its cache.

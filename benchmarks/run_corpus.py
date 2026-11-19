@@ -17,8 +17,10 @@ cached between runs. Nothing here is imported by the package itself.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import io
 import json
+import os
 import subprocess
 import sys
 import tarfile
@@ -105,25 +107,64 @@ def _scan(root: Path, with_dead_code: bool) -> dict:
     cmd = [sys.executable, "-m", "pycodegate", str(root), "--json"]
     if not with_dead_code:
         cmd.append("--no-dead-code")
-    out = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
+    out = subprocess.run(
+        cmd,
+        capture_output=True,
+        text=True,
+        timeout=600,
+        check=True,
+        env={**os.environ, "PYTHONHASHSEED": "0"},
+    )
     return json.loads(out.stdout)
+
+
+def _snapshot(data: dict, root: Path, package_dir: Path) -> dict:
+    distributions = [path.name for path in package_dir.iterdir() if path.is_dir()]
+    if len(distributions) != 1:
+        raise ValueError(f"Expected one extracted distribution in {package_dir}")
+    normalized = {key: value for key, value in data.items() if key not in {"version", "elapsed_ms"}}
+    normalized["path"] = Path(data["path"]).relative_to(root).as_posix()
+    diagnostics = []
+    for diagnostic in data["diagnostics"]:
+        path = Path(diagnostic["file_path"])
+        if path.is_relative_to(root):
+            path = path.relative_to(root)
+        diagnostics.append({**diagnostic, "file_path": path.as_posix()})
+    normalized["diagnostics"] = sorted(diagnostics, key=lambda row: json.dumps(row, sort_keys=True))
+    digest = hashlib.sha256(json.dumps(normalized, sort_keys=True).encode()).hexdigest()
+    return {
+        "source_distribution": distributions[0],
+        "score": data["score"],
+        "files": data["project"]["source_file_count"],
+        "findings": len(diagnostics),
+        "output_sha256": digest,
+    }
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("packages", nargs="*", default=DEFAULT_CORPUS)
     parser.add_argument("--with-dead-code", action="store_true")
+    parser.add_argument(
+        "--snapshot", type=Path, help="Write package counts and normalized JSON hashes"
+    )
     args = parser.parse_args()
     packages = args.packages or DEFAULT_CORPUS
 
     rule_counts: Counter[str] = Counter()
     scores: list[int] = []
+    snapshots = {}
     print(f"{'package':16s} {'score':>5}  {'files':>6}  findings")
     for pkg in packages:
         pkg_dir = _fetch(pkg)
         if pkg_dir is None:
+            if args.snapshot:
+                raise ValueError(f"No source distribution available for {pkg}")
             continue
-        data = _scan(_source_root(pkg_dir), args.with_dead_code)
+        root = _source_root(pkg_dir).resolve()
+        data = _scan(root, args.with_dead_code)
+        if args.snapshot:
+            snapshots[pkg] = _snapshot(data, root, pkg_dir)
         scores.append(data["score"])
         for diag in data["diagnostics"]:
             rule_counts[diag["rule"]] += 1
@@ -134,6 +175,10 @@ def main() -> None:
     print("\nfindings by rule:")
     for rule, count in rule_counts.most_common():
         print(f"  {count:6d}  {rule}")
+    if args.snapshot:
+        args.snapshot.parent.mkdir(parents=True, exist_ok=True)
+        snapshot = {"with_dead_code": args.with_dead_code, "packages": snapshots}
+        args.snapshot.write_text(json.dumps(snapshot, indent=2, sort_keys=True) + "\n")
 
 
 if __name__ == "__main__":
