@@ -41,6 +41,14 @@ uv run ruff check . && uv run ruff format --check .  # lint + format check
 uv run pycodegate . --verbose                   # dogfood on ourselves
 ```
 
+The Cargo workspace builds the native CLI from `rust/`. Its core and library rules use a shared Tree-sitter tree per file. Project-level checks and scoring live in `rust/src/project/`. Compare rule changes with the Python implementation using the same source and configuration.
+
+```bash
+cargo test --locked
+cargo build --locked
+PYCODEGATE_TEST_BINARY=target/debug/pycodegate uv run pytest -q tests/test_native_parity.py
+```
+
 ## Adding Rules
 
 1. For AST rules, extend `AstRules` (a `BaseRules` subclass) in `src/pycodegate/rules/`.

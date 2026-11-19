@@ -47,6 +47,24 @@ uv tool install pycodegate
 pip install pycodegate
 ```
 
+### Rust CLI from source
+
+The Rust binary runs the lint rules, project checks and scoring in parallel over Python source. Build it from the repository root with a stable Rust toolchain and a C compiler for the Tree-sitter grammar.
+
+```bash
+cargo build --release --locked
+./target/release/pycodegate /path/to/project --json --no-dead-code
+```
+
+For the default scan with Vulture dead-code analysis, use the project's Python environment. The native CLI looks for `python3` on PATH or the interpreter set in `PYCODEGATE_PYTHON`. It reports a skipped Vulture pass on stderr if that interpreter or library is missing. Dependency auditing uses `pip-audit` when installed. The native CLI also supports `--diff`, `--sarif`, `--min-score` and the other flags shown by `--help`.
+
+```bash
+uv run ./target/release/pycodegate /path/to/project --json
+cargo install --path rust --locked
+```
+
+The Python distribution supplies the Python CLI and the `pycodegate.api.diagnose` API. The Cargo installation supplies a command of the same name. Use the explicit binary path when comparing them. The native parser accepts syntax from multiple Python 3 versions. Files with invalid or version-specific syntax can produce different results from the interpreter running the Python implementation.
+
 ## Quick Start
 
 ```bash

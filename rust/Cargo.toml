@@ -1,0 +1,22 @@
+[package]
+name = "pycodegate"
+version = "0.5.0"
+edition = "2024"
+license = "MIT"
+description = "A Python code quality gate"
+repository = "https://github.com/themohitkhare/pycodegate"
+publish = false
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+glob = "0.3"
+rayon = "1.10"
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tempfile = "3"
+toml = "0.8"
+tree-sitter = "0.25"
+tree-sitter-python = "0.25"
+walkdir = "2"
+wait-timeout = "0.2"

@@ -65,8 +65,9 @@ def prepare_workload(pin: dict, directory: Path) -> Path:
     return workload
 
 
-def scan(workload: Path, scanner_env: dict, flags: list[str]) -> tuple[float, dict]:
-    command = [sys.executable, "-m", "pycodegate", workload.name, *flags]
+def scan(workload: Path, scanner: tuple, flags: list[str]) -> tuple[float, dict]:
+    executable, scanner_env = scanner
+    command = [*executable, workload.name, *flags]
     start = time.perf_counter()
     completed = subprocess.run(
         command,
@@ -147,8 +148,14 @@ def run_benchmark(args, scratch: Path) -> dict:
     scanners, environments = {}, {}
     for label, ref in (("baseline", args.baseline_ref), ("candidate", args.candidate_ref)):
         destination = scratch / label
-        scanners[label] = scanner_snapshot(destination, ref)
-        environments[label] = {
+        native = args.candidate_binary if label == "candidate" else None
+        if native:
+            executable = [str(native.resolve(strict=True))]
+            scanners[label] = {"binary_sha256": hashlib.sha256(native.read_bytes()).hexdigest()}
+        else:
+            executable = [sys.executable, "-m", "pycodegate"]
+            scanners[label] = scanner_snapshot(destination, ref)
+        environment = {
             "PATH": str(tools_path),
             "PYTHONPATH": str(destination / "src"),
             "PYTHONHASHSEED": "0",
@@ -156,6 +163,9 @@ def run_benchmark(args, scratch: Path) -> dict:
             "PYTHONUTF8": "1",
             "GIT_CEILING_DIRECTORIES": str(scratch),
         }
+        if native:
+            environment["PYCODEGATE_PYTHON"] = sys.executable
+        environments[label] = executable, environment
     workloads = scratch / "workloads"
     workloads.mkdir()
     flags = ["--json"] if args.with_dead_code else ["--json", "--no-dead-code"]
@@ -180,9 +190,11 @@ def run_benchmark(args, scratch: Path) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baseline-ref", default="v0.5.0")
-    parser.add_argument(
+    candidates = parser.add_mutually_exclusive_group()
+    candidates.add_argument(
         "--candidate-ref", help="Git ref (default: snapshot of the working src tree)"
     )
+    candidates.add_argument("--candidate-binary", type=Path, help="Compare a native executable")
     parser.add_argument("--pairs", type=int, default=DEFAULT_PAIRS)
     parser.add_argument("--with-dead-code", action="store_true", help="Include the Vulture pass")
     parser.add_argument("--packages", nargs="+", choices=PINS, default=list(PINS))

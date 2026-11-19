@@ -70,9 +70,12 @@ def scan_environment(workspace: Path, scratch: Path) -> dict:
     }
 
 
-def scan(checkout: Path, scratch: Path, environment: dict) -> dict:
+def scan(checkout: Path, scratch: Path, environment: dict, binary: Path | None = None) -> dict:
+    executable = (
+        [str(binary.resolve(strict=True))] if binary else [sys.executable, "-m", "pycodegate"]
+    )
     result = subprocess.run(
-        [sys.executable, "-m", "pycodegate", str(checkout), *SCAN_FLAGS],
+        [*executable, str(checkout), *SCAN_FLAGS],
         cwd=scratch,
         check=True,
         capture_output=True,
@@ -137,15 +140,15 @@ def generated_file_counts(checkout: Path, output: dict, scratch: Path, environme
     }
 
 
-def run(workspace: Path, scratch: Path, jobs: int) -> dict:
+def run(workspace: Path, scratch: Path, jobs: int, binary: Path | None = None) -> dict:
     environment = scan_environment(workspace, scratch)
-    scans = workspace / "scans"
+    scans = workspace / ("native-scans" if binary else "scans")
     scans.mkdir(exist_ok=True)
 
     def scan_one(name: str) -> tuple[str, dict]:
         checkout = prepare_repo(workspace, name, PINS[name])
         print(f"Scanning {name} {PINS[name]['tag']}", flush=True)
-        output = scan(checkout, scratch, environment)
+        output = scan(checkout, scratch, environment, binary)
         report = scans / f"{name}.json"
         staging = report.with_suffix(".tmp")
         staging.write_text(json.dumps(output, indent=2) + "\n")
@@ -161,7 +164,11 @@ def run(workspace: Path, scratch: Path, jobs: int) -> dict:
     with ThreadPoolExecutor(max_workers=jobs) as executor:
         projects = dict(executor.map(scan_one, PINS))
     return {
-        "scanner_commit": SCANNER_COMMIT,
+        **(
+            {"binary_sha256": hashlib.sha256(binary.read_bytes()).hexdigest()}
+            if binary
+            else {"scanner_commit": SCANNER_COMMIT}
+        ),
         "python": platform.python_version(),
         "implementation": platform.python_implementation(),
         "platform": platform.platform(),
@@ -179,6 +186,7 @@ def main() -> None:
         "--workspace", type=Path, required=True, help="Checkouts and full local JSON"
     )
     parser.add_argument("--output", type=Path, required=True, help="Aggregate JSON output")
+    parser.add_argument("--binary", type=Path, help="Scan with a native pycodegate executable")
     parser.add_argument("--jobs", type=int, default=DEFAULT_JOBS)
     args = parser.parse_args()
     if args.jobs < 1:
@@ -186,7 +194,7 @@ def main() -> None:
     workspace = args.workspace.resolve()
     workspace.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as temp:
-        result = run(workspace, Path(temp).resolve(), args.jobs)
+        result = run(workspace, Path(temp).resolve(), args.jobs, args.binary)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2) + "\n")
 

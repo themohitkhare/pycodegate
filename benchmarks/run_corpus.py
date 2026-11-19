@@ -150,8 +150,11 @@ def _source_root(pkg_dir: Path) -> Path:
     return min(candidates, key=lambda p: len(p.parts)) if candidates else pkg_dir
 
 
-def _scan(root: Path, with_dead_code: bool) -> dict:
-    cmd = [sys.executable, "-m", "pycodegate", str(root), "--json"]
+def _scan(root: Path, with_dead_code: bool, binary: Path | None = None) -> dict:
+    executable = (
+        [str(binary.resolve(strict=True))] if binary else [sys.executable, "-m", "pycodegate"]
+    )
+    cmd = [*executable, str(root), "--json"]
     if not with_dead_code:
         cmd.append("--no-dead-code")
     out = subprocess.run(
@@ -160,7 +163,7 @@ def _scan(root: Path, with_dead_code: bool) -> dict:
         text=True,
         timeout=600,
         check=True,
-        env={**os.environ, "PYTHONHASHSEED": "0"},
+        env={**os.environ, "PYTHONHASHSEED": "0", "PYCODEGATE_PYTHON": sys.executable},
     )
     return json.loads(out.stdout)
 
@@ -204,7 +207,7 @@ def _run(args, recorded: dict, scratch: Path) -> None:
                 raise ValueError(f"No source distribution available for {pkg}")
             continue
         root = _source_root(pkg_dir).resolve()
-        data = _scan(root, args.with_dead_code)
+        data = _scan(root, args.with_dead_code, args.binary)
         if args.snapshot:
             snapshots[pkg] = _snapshot(data, root, pkg_dir)
         scores.append(data["score"])
@@ -226,6 +229,7 @@ def _run(args, recorded: dict, scratch: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("packages", nargs="*")
+    parser.add_argument("--binary", type=Path, help="Scan with a native pycodegate executable")
     parser.add_argument("--with-dead-code", action="store_true")
     parser.add_argument(
         "--snapshot", type=Path, help="Write package counts and normalized JSON hashes"

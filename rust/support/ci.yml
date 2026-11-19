@@ -1,0 +1,26 @@
+name: Py Gate Score
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv tool install pycodegate
+      - name: Run pycodegate
+        run: |
+          SCORE=$(pycodegate . --score)
+          BADGE=$(pycodegate . --badge)
+          # Update badge in README
+          sed -i "s|!\[pycodegate score\](.*)|${BADGE}|" README.md
+      - name: Commit badge update
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git diff --quiet README.md || (git add README.md && git commit -m "chore: update pycodegate score badge" && git push)
