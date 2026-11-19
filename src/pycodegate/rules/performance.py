@@ -4,18 +4,14 @@ from __future__ import annotations
 
 import ast
 
-from pycodegate.rules.base import BaseRules
+from pycodegate.rules.base import AstRules
 from pycodegate.types import Category, Diagnostic, Severity
 
 
-class PerformanceRules(BaseRules):
+class PerformanceRules(AstRules):
     """Performance-related checks."""
 
-    def check(self, source: str, filename: str) -> list[Diagnostic]:
-        tree = self._parse(source)
-        if tree is None:
-            return []
-
+    def check_tree(self, tree: ast.Module, source: str, filename: str) -> list[Diagnostic]:
         diags: list[Diagnostic] = []
         diags.extend(self._check_string_concat_in_loop(tree, filename))
         diags.extend(self._check_star_imports(tree, filename))

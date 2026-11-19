@@ -4,18 +4,14 @@ from __future__ import annotations
 
 import ast
 
-from pycodegate.rules.base import BaseRules
+from pycodegate.rules.base import AstRules
 from pycodegate.types import Category, Diagnostic, Severity
 
 
-class PandasRules(BaseRules):
+class PandasRules(AstRules):
     """Pandas framework-specific checks."""
 
-    def check(self, source: str, filename: str) -> list[Diagnostic]:
-        tree = self._parse(source)
-        if tree is None:
-            return []
-
+    def check_tree(self, tree: ast.Module, source: str, filename: str) -> list[Diagnostic]:
         df_names = self._dataframe_names(tree)
         diags: list[Diagnostic] = []
         diags.extend(self._check_chained_indexing(tree, filename, df_names))

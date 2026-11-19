@@ -1,5 +1,9 @@
+import ast
+from unittest.mock import patch
+
 from pycodegate.config import Config
-from pycodegate.scan import scan_project
+from pycodegate.scan import _run_lint, scan_project
+from pycodegate.types import ImportBoundary
 
 
 def test_scan_clean_project(tmp_path):
@@ -49,3 +53,21 @@ def unused():
     config = Config(dead_code=False)
     result = scan_project(str(tmp_path), config)
     assert not any(d.rule == "dead-code" for d in result.diagnostics)
+
+
+def test_lint_parses_each_file_once_for_all_rules(tmp_path):
+    service = tmp_path / "service.py"
+    service.write_text("import requests\nassert requests.get(url)\n")
+    broken = tmp_path / "broken.py"
+    broken.write_text("import (")
+    config = Config(import_boundaries=[ImportBoundary(("*.py",), ("requests",), "Use a client")])
+
+    with patch.object(ast, "parse", wraps=ast.parse) as parse:
+        findings = _run_lint([broken, service], config, str(tmp_path))
+
+    assert parse.call_count == 2
+    assert {finding.rule for finding in findings} == {
+        "no-assert-in-production",
+        "imports/boundary",
+        "http-missing-timeout",
+    }

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import ast
 
-from pycodegate.rules.base import BaseRules
+from pycodegate.rules.base import AstRules
 from pycodegate.types import Category, Diagnostic, Severity
 
 
@@ -28,14 +28,10 @@ def _is_dynamic_string(node: ast.expr) -> bool:
     return False
 
 
-class SQLAlchemyRules(BaseRules):
+class SQLAlchemyRules(AstRules):
     """SQLAlchemy ORM / Core checks."""
 
-    def check(self, source: str, filename: str) -> list[Diagnostic]:
-        tree = self._parse(source)
-        if tree is None:
-            return []
-
+    def check_tree(self, tree: ast.Module, source: str, filename: str) -> list[Diagnostic]:
         diags: list[Diagnostic] = []
         for node in ast.walk(tree):
             if isinstance(node, ast.Call):

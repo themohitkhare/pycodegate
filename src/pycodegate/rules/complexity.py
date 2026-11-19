@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import ast
 
-from pycodegate.rules.base import BaseRules
+from pycodegate.rules.base import AstRules
 from pycodegate.types import Category, Diagnostic, Severity
 
 MAX_COMPLEXITY = 15
@@ -39,14 +39,10 @@ def _cyclomatic_complexity(func_node: ast.FunctionDef | ast.AsyncFunctionDef) ->
     return complexity
 
 
-class ComplexityRules(BaseRules):
+class ComplexityRules(AstRules):
     """Cyclomatic complexity checks."""
 
-    def check(self, source: str, filename: str) -> list[Diagnostic]:
-        tree = self._parse(source)
-        if tree is None:
-            return []
-
+    def check_tree(self, tree: ast.Module, source: str, filename: str) -> list[Diagnostic]:
         diags: list[Diagnostic] = []
         for node in ast.walk(tree):
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):

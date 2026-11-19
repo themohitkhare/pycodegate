@@ -4,19 +4,16 @@ import ast
 import fnmatch
 from pathlib import Path
 
-from pycodegate.rules.base import BaseRules
+from pycodegate.rules.base import AstRules
 from pycodegate.types import Category, Diagnostic, ImportBoundary, Severity
 
 
-class ImportBoundaryRules(BaseRules):
+class ImportBoundaryRules(AstRules):
     def __init__(self, project_path: str, boundaries: list[ImportBoundary]) -> None:
         self.root = Path(project_path).resolve()
         self.boundaries = boundaries
 
-    def check(self, source: str, filename: str) -> list[Diagnostic]:
-        tree = self._parse(source)
-        if tree is None:
-            return []
+    def check_tree(self, tree: ast.Module, source: str, filename: str) -> list[Diagnostic]:
         try:
             relative = Path(filename).resolve().relative_to(self.root)
         except ValueError:

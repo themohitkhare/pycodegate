@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import ast
 
-from pycodegate.rules.base import BaseRules
+from pycodegate.rules.base import AstRules
 from pycodegate.types import Category, Diagnostic, Severity
 
 _LOG_LEVELS = {"debug", "info", "warning", "error", "critical", "exception"}
@@ -13,14 +13,10 @@ _LOGGER_NAMES = {"logger", "log", "_logger", "_log", "LOG", "LOGGER"}
 _LOGGER_ATTRS = {"logger", "log"}
 
 
-class LoggingRules(BaseRules):
+class LoggingRules(AstRules):
     """Logging-related checks."""
 
-    def check(self, source: str, filename: str) -> list[Diagnostic]:
-        tree = self._parse(source)
-        if tree is None:
-            return []
-
+    def check_tree(self, tree: ast.Module, source: str, filename: str) -> list[Diagnostic]:
         logger_names = self._logger_names(tree)
         diags: list[Diagnostic] = []
         diags.extend(self._check_fstring(tree, filename, logger_names))

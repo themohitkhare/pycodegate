@@ -4,21 +4,17 @@ from __future__ import annotations
 
 import ast
 
-from pycodegate.rules.base import BaseRules
+from pycodegate.rules.base import AstRules
 from pycodegate.types import Category, Diagnostic, Severity
 
 _NP_ARRAY_CONSTRUCTORS = {"array", "zeros", "ones", "empty", "arange", "linspace"}
 _PYTHON_BUILTINS = {"sum", "max", "min", "any", "all"}
 
 
-class NumpyRules(BaseRules):
+class NumpyRules(AstRules):
     """Checks for common NumPy misuse."""
 
-    def check(self, source: str, filename: str) -> list[Diagnostic]:
-        tree = self._parse(source)
-        if tree is None:
-            return []
-
+    def check_tree(self, tree: ast.Module, source: str, filename: str) -> list[Diagnostic]:
         diags: list[Diagnostic] = []
         for node in ast.walk(tree):
             if isinstance(node, (ast.If, ast.While)):

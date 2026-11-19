@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import ast
 
-from pycodegate.rules.base import BaseRules
+from pycodegate.rules.base import AstRules
 from pycodegate.types import Category, Diagnostic, Severity
 
 _TASK_DECORATOR_ATTRS = {"task"}
@@ -31,14 +31,10 @@ def _decorator_call(dec: ast.expr) -> ast.Call | None:
     return None
 
 
-class CeleryRules(BaseRules):
+class CeleryRules(AstRules):
     """Celery framework-specific checks."""
 
-    def check(self, source: str, filename: str) -> list[Diagnostic]:
-        tree = self._parse(source)
-        if tree is None:
-            return []
-
+    def check_tree(self, tree: ast.Module, source: str, filename: str) -> list[Diagnostic]:
         diags: list[Diagnostic] = []
 
         # First pass: collect task function names for direct-call detection.

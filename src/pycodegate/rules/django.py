@@ -5,7 +5,7 @@ from __future__ import annotations
 import ast
 import re
 
-from pycodegate.rules.base import BaseRules
+from pycodegate.rules.base import AstRules
 from pycodegate.types import Category, Diagnostic, Severity
 
 _SQL_PATTERN = re.compile(
@@ -24,14 +24,10 @@ def _binop_has_sql_literal(node: ast.AST) -> bool:
     )
 
 
-class DjangoRules(BaseRules):
+class DjangoRules(AstRules):
     """Django framework-specific checks."""
 
-    def check(self, source: str, filename: str) -> list[Diagnostic]:
-        tree = self._parse(source)
-        if tree is None:
-            return []
-
+    def check_tree(self, tree: ast.Module, source: str, filename: str) -> list[Diagnostic]:
         diags: list[Diagnostic] = []
         diags.extend(self._check_raw_sql(tree, filename))
         diags.extend(self._check_debug_true(tree, filename))

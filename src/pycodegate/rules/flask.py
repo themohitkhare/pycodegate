@@ -5,7 +5,7 @@ from __future__ import annotations
 import ast
 import re
 
-from pycodegate.rules.base import BaseRules
+from pycodegate.rules.base import AstRules
 from pycodegate.types import Category, Diagnostic, Severity
 
 _SQL_PATTERN = re.compile(
@@ -14,14 +14,10 @@ _SQL_PATTERN = re.compile(
 )
 
 
-class FlaskRules(BaseRules):
+class FlaskRules(AstRules):
     """Flask framework-specific checks."""
 
-    def check(self, source: str, filename: str) -> list[Diagnostic]:
-        tree = self._parse(source)
-        if tree is None:
-            return []
-
+    def check_tree(self, tree: ast.Module, source: str, filename: str) -> list[Diagnostic]:
         diags: list[Diagnostic] = []
         diags.extend(self._check_secret_key(tree, filename))
         diags.extend(self._check_debug_mode(tree, filename))

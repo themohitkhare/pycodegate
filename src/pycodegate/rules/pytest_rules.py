@@ -4,18 +4,14 @@ from __future__ import annotations
 
 import ast
 
-from pycodegate.rules.base import BaseRules
+from pycodegate.rules.base import AstRules
 from pycodegate.types import Category, Diagnostic, Severity
 
 
-class PytestRules(BaseRules):
+class PytestRules(AstRules):
     """Pytest-specific checks."""
 
-    def check(self, source: str, filename: str) -> list[Diagnostic]:
-        tree = self._parse(source)
-        if tree is None:
-            return []
-
+    def check_tree(self, tree: ast.Module, source: str, filename: str) -> list[Diagnostic]:
         diags: list[Diagnostic] = []
         diags.extend(self._check_assert_tuple(tree, filename))
         diags.extend(self._check_raises_instead_of_try(tree, filename))

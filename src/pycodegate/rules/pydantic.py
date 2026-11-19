@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import ast
 
-from pycodegate.rules.base import BaseRules
+from pycodegate.rules.base import AstRules
 from pycodegate.types import Category, Diagnostic, Severity
 
 
@@ -13,14 +13,10 @@ def _is_basemodel_subclass(node: ast.ClassDef) -> bool:
     return any(isinstance(base, ast.Name) and base.id == "BaseModel" for base in node.bases)
 
 
-class PydanticRules(BaseRules):
+class PydanticRules(AstRules):
     """Pydantic framework-specific checks."""
 
-    def check(self, source: str, filename: str) -> list[Diagnostic]:
-        tree = self._parse(source)
-        if tree is None:
-            return []
-
+    def check_tree(self, tree: ast.Module, source: str, filename: str) -> list[Diagnostic]:
         diags: list[Diagnostic] = []
         diags.extend(self._check_v1_validator_import(tree, filename))
         for node in ast.walk(tree):

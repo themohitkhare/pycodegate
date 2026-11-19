@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import ast
 
-from pycodegate.rules.base import BaseRules
+from pycodegate.rules.base import AstRules
 from pycodegate.types import Category, Diagnostic, Severity
 
 MAX_MODULE_LINES = 500
@@ -13,14 +13,10 @@ MAX_NESTING_DEPTH = 5
 MAX_ARGUMENTS = 7
 
 
-class ArchitectureRules(BaseRules):
+class ArchitectureRules(AstRules):
     """Architecture-level checks."""
 
-    def check(self, source: str, filename: str) -> list[Diagnostic]:
-        tree = self._parse(source)
-        if tree is None:
-            return []
-
+    def check_tree(self, tree: ast.Module, source: str, filename: str) -> list[Diagnostic]:
         diags: list[Diagnostic] = []
         diags.extend(self._check_giant_module(source, filename))
         diags.extend(self._check_deep_nesting(tree, filename))

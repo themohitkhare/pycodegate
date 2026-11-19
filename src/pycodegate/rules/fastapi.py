@@ -4,20 +4,16 @@ from __future__ import annotations
 
 import ast
 
-from pycodegate.rules.base import BaseRules
+from pycodegate.rules.base import AstRules
 from pycodegate.types import Category, Diagnostic, Severity
 
 _ROUTE_METHODS = {"get", "post", "put", "patch", "delete", "head", "options"}
 
 
-class FastAPIRules(BaseRules):
+class FastAPIRules(AstRules):
     """FastAPI framework-specific checks."""
 
-    def check(self, source: str, filename: str) -> list[Diagnostic]:
-        tree = self._parse(source)
-        if tree is None:
-            return []
-
+    def check_tree(self, tree: ast.Module, source: str, filename: str) -> list[Diagnostic]:
         router_names = self._router_names(tree)
         diags: list[Diagnostic] = []
         for node in ast.walk(tree):

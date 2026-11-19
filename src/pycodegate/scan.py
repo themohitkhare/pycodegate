@@ -208,16 +208,18 @@ def _run_lint(
             continue
 
         filename = str(file_path)
-        for rules in core_rules:
-            diags.extend(rules.check(source, filename))
-
         try:
-            file_imports = imported_modules(ast.parse(source))
+            tree = ast.parse(source)
         except (SyntaxError, ValueError):
+            tree = None
+        for rules in core_rules:
+            diags.extend(rules.check_parsed(tree, source, filename))
+        if tree is None:
             continue
+        file_imports = imported_modules(tree)
         for rules, trigger in gated_rules:
             if trigger in file_imports:
-                diags.extend(rules.check(source, filename))
+                diags.extend(rules.check_parsed(tree, source, filename))
 
     return diags
 

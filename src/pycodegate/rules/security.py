@@ -5,7 +5,7 @@ from __future__ import annotations
 import ast
 import re
 
-from pycodegate.rules.base import BaseRules
+from pycodegate.rules.base import AstRules
 from pycodegate.types import Category, Diagnostic, Severity
 
 # Patterns that suggest a hardcoded secret
@@ -55,14 +55,10 @@ def _looks_like_placeholder(value: str) -> bool:
     return len(set(value)) <= 2  # e.g. "xxxxxxxx", "00000000"
 
 
-class SecurityRules(BaseRules):
+class SecurityRules(AstRules):
     """Security-related checks."""
 
-    def check(self, source: str, filename: str) -> list[Diagnostic]:
-        tree = self._parse(source)
-        if tree is None:
-            return []
-
+    def check_tree(self, tree: ast.Module, source: str, filename: str) -> list[Diagnostic]:
         diags: list[Diagnostic] = []
         diags.extend(self._check_eval_exec(tree, filename))
         diags.extend(self._check_pickle(tree, filename))
