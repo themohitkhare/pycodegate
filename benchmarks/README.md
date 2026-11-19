@@ -81,3 +81,15 @@ count, finding count, and SHA-256 of its normalized CLI JSON. Paths under the
 scan root are project-relative, diagnostics retain duplicates and are sorted,
 and only the scanner version and elapsed time are omitted. The full-corpus
 runner reuses the source versions already present in its cache.
+
+To reproduce a saved snapshot after new package versions have been released,
+pass that snapshot to `--replay`. The runner fetches metadata for the recorded
+PyPI versions, verifies each archive's SHA-256, and unpacks a fresh copy for
+scanning. Verified archives are cached under `benchmarks/.corpus/.archives/`.
+Replay inherits the snapshot's dead-code setting. You can pass package names
+to replay a subset.
+
+```bash
+uv run --frozen python benchmarks/run_corpus.py --replay /tmp/corpus-baseline.json --snapshot /tmp/corpus-replay.json
+diff -u /tmp/corpus-baseline.json /tmp/corpus-replay.json
+```

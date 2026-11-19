@@ -24,6 +24,8 @@ import os
 import subprocess
 import sys
 import tarfile
+import tempfile
+import urllib.parse
 import urllib.request
 import zipfile
 from collections import Counter
@@ -64,34 +66,71 @@ DEFAULT_CORPUS = [
 CORPUS_DIR = Path(__file__).parent / ".corpus"
 
 
-def _sdist_url(pkg: str) -> tuple[str, str] | None:
-    with urllib.request.urlopen(f"https://pypi.org/pypi/{pkg}/json", timeout=30) as response:
+def _sdist(pkg: str, version: str | None = None) -> dict | None:
+    package = urllib.parse.quote(pkg, safe="")
+    release = "/" + urllib.parse.quote(version, safe="") if version else ""
+    with urllib.request.urlopen(
+        f"https://pypi.org/pypi/{package}{release}/json", timeout=30
+    ) as response:
         data = json.load(response)
-    for entry in data["urls"]:
-        if entry["packagetype"] == "sdist":
-            return entry["url"], entry["filename"]
-    return None
+    return next((entry for entry in data["urls"] if entry["packagetype"] == "sdist"), None)
 
 
-def _fetch(pkg: str) -> Path | None:
-    dest = CORPUS_DIR / pkg
-    if dest.exists():
-        return dest
-    found = _sdist_url(pkg)
-    if not found:
-        print(f"  no sdist for {pkg}", file=sys.stderr)
-        return None
-    url, filename = found
-    with urllib.request.urlopen(url, timeout=120) as response:
+def _verified_archive(entry: dict) -> bytes:
+    checksum = entry["digests"]["sha256"]
+    cache = CORPUS_DIR / ".archives" / checksum / Path(entry["filename"]).name
+    if cache.is_file():
+        blob = cache.read_bytes()
+        if hashlib.sha256(blob).hexdigest() == checksum:
+            return blob
+    with urllib.request.urlopen(entry["url"], timeout=120) as response:
         blob = response.read()
-    dest.mkdir(parents=True)
+    if hashlib.sha256(blob).hexdigest() != checksum:
+        raise ValueError(f"PyPI checksum mismatch for {entry['filename']}")
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=cache.parent) as directory:
+        staging = Path(directory) / "download"
+        staging.write_bytes(blob)
+        staging.replace(cache)
+    return blob
+
+
+def _extract(entry: dict, dest: Path) -> None:
+    filename = entry["filename"]
+    blob = _verified_archive(entry)
     if filename.endswith((".tar.gz", ".tgz")):
         with tarfile.open(fileobj=io.BytesIO(blob)) as archive:
             archive.extractall(dest, filter="data")
     elif filename.endswith(".zip"):
         with zipfile.ZipFile(io.BytesIO(blob)) as archive:
             archive.extractall(dest)
+    else:
+        raise ValueError(f"Unsupported source archive {filename}")
+
+
+def _fetch(pkg: str) -> Path | None:
+    dest = CORPUS_DIR / pkg
+    if dest.exists():
+        return dest
+    entry = _sdist(pkg)
+    if not entry:
+        print(f"  no sdist for {pkg}", file=sys.stderr)
+        return None
+    _extract(entry, dest)
     return dest
+
+
+def _replay(distribution: str, pkg: str, scratch: Path) -> Path:
+    version = distribution.rsplit("-", 1)[-1]
+    entry = _sdist(pkg, version)
+    if entry is None:
+        raise ValueError(f"No source distribution for {pkg} version {version}")
+    unpacked = Path(tempfile.mkdtemp(dir=scratch))
+    _extract(entry, unpacked)
+    roots = [directory.name for directory in unpacked.iterdir() if directory.is_dir()]
+    if roots != [distribution]:
+        raise ValueError(f"Expected {distribution} in {entry['filename']}, found {roots}")
+    return unpacked
 
 
 def _source_root(pkg_dir: Path) -> Path:
@@ -141,22 +180,17 @@ def _snapshot(data: dict, root: Path, package_dir: Path) -> dict:
     }
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("packages", nargs="*", default=DEFAULT_CORPUS)
-    parser.add_argument("--with-dead-code", action="store_true")
-    parser.add_argument(
-        "--snapshot", type=Path, help="Write package counts and normalized JSON hashes"
-    )
-    args = parser.parse_args()
-    packages = args.packages or DEFAULT_CORPUS
-
+def _run(args, recorded: dict, scratch: Path) -> None:
     rule_counts: Counter[str] = Counter()
     scores: list[int] = []
     snapshots = {}
     print(f"{'package':16s} {'score':>5}  {'files':>6}  findings")
-    for pkg in packages:
-        pkg_dir = _fetch(pkg)
+    for pkg in args.packages:
+        pkg_dir = (
+            _replay(recorded[pkg]["source_distribution"], pkg, scratch)
+            if args.replay
+            else _fetch(pkg)
+        )
         if pkg_dir is None:
             if args.snapshot:
                 raise ValueError(f"No source distribution available for {pkg}")
@@ -179,6 +213,29 @@ def main() -> None:
         args.snapshot.parent.mkdir(parents=True, exist_ok=True)
         snapshot = {"with_dead_code": args.with_dead_code, "packages": snapshots}
         args.snapshot.write_text(json.dumps(snapshot, indent=2, sort_keys=True) + "\n")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("packages", nargs="*")
+    parser.add_argument("--with-dead-code", action="store_true")
+    parser.add_argument(
+        "--snapshot", type=Path, help="Write package counts and normalized JSON hashes"
+    )
+    parser.add_argument("--replay", type=Path, help="Scan source versions from a previous snapshot")
+    args = parser.parse_args()
+    recorded = {}
+    if args.replay:
+        previous = json.loads(args.replay.read_text())
+        recorded = previous["packages"]
+        if args.with_dead_code and not previous["with_dead_code"]:
+            parser.error("--with-dead-code conflicts with this snapshot")
+        args.with_dead_code = previous["with_dead_code"]
+        if missing := set(args.packages) - recorded.keys():
+            parser.error(f"Packages missing from snapshot: {', '.join(sorted(missing))}")
+    args.packages = args.packages or (list(recorded) if args.replay else DEFAULT_CORPUS)
+    with tempfile.TemporaryDirectory(prefix="pycodegate-corpus-") as directory:
+        _run(args, recorded, Path(directory))
 
 
 if __name__ == "__main__":
