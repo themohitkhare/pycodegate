@@ -19,6 +19,8 @@ AI coding agents ship code fast — but fast doesn't mean safe. Every `eval()` a
 
 PyCodeGate detects the project's framework, Python version, package manager, and test framework. During linting it parses each Python file once. Core rules share that syntax tree, and imports in the file activate the relevant library rules. For example, a file that imports FastAPI gets the FastAPI checks.
 
+In a [benchmark on five large Python repositories](benchmarks/results/large-repo-study.md), 18 of 50 source-reviewed findings suggested a concrete change. The report shows where the checks helped, where they gave misleading advice, and how to reproduce the results.
+
 The lint pass runs alongside project-wide import and structure checks, dead-code analysis with [Vulture](https://github.com/jendrikseipp/vulture), and optional dependency auditing with [pip-audit](https://github.com/pypa/pip-audit).
 
 On five pinned PyPI projects, sharing syntax trees reduced default CLI scan time by 19.0% compared with v0.5.0 on an Apple M4, measured by the sum of per-project medians. [Benchmark results and reproduction steps](benchmarks/results/shared-lint-ast.md)
