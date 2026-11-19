@@ -116,7 +116,15 @@ def _fetch(pkg: str) -> Path | None:
     if not entry:
         print(f"  no sdist for {pkg}", file=sys.stderr)
         return None
-    _extract(entry, dest)
+    CORPUS_DIR.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=CORPUS_DIR) as directory:
+        staged = Path(directory) / "source"
+        _extract(entry, staged)
+        try:
+            staged.rename(dest)
+        except OSError:
+            if not dest.is_dir():
+                raise
     return dest
 
 
