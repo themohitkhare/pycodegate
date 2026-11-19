@@ -17,9 +17,9 @@ AI coding agents ship code fast — but fast doesn't mean safe. Every `eval()` a
 
 ## How it works
 
-PyCodeGate detects your project's context: framework (Django, FastAPI, Flask), Python version, package manager (uv, poetry, pip), and test framework. That context drives which rules are active — Django projects get SQL injection checks, FastAPI projects get async-correctness checks, and so on.
+PyCodeGate detects the project's framework, Python version, package manager, and test framework. During linting it parses each Python file once. Core rules share that syntax tree, and imports in the file activate the relevant library rules. For example, a file that imports FastAPI gets the FastAPI checks.
 
-It then runs analysis passes **in parallel**: a lint pass across 9 categories (Security, Correctness, Complexity, Architecture, Performance, Structure, Imports, Dependencies, Dead Code), a dead-code pass powered by [Vulture](https://github.com/jendrikseipp/vulture) that finds unused functions, classes, imports, and variables, and an optional dependency-vulnerability pass via [pip-audit](https://github.com/pypa/pip-audit).
+The lint pass runs alongside project-wide import and structure checks, dead-code analysis with [Vulture](https://github.com/jendrikseipp/vulture), and optional dependency auditing with [pip-audit](https://github.com/pypa/pip-audit).
 
 PyCodeGate is **precision-first**: it is meant to stay quiet on idiomatic, correct code so that a finding always means something. Test files only receive rules that make sense for tests (asserts, long fixtures, and long test functions are not flagged), and generated or non-source trees — `migrations`, `examples`, `docs`, and vendored directories — are skipped. The rule set is benchmarked against a corpus of respected PyPI packages (see [`benchmarks/`](benchmarks/)) to keep false positives down.
 
@@ -369,8 +369,8 @@ uv run pycodegate . --verbose  # dogfood it
 
 To add a new rule:
 
-1. Create a file in `src/pycodegate/rules/` extending `BaseRules`
-2. Implement `check(self, source: str, filename: str) -> list[Diagnostic]`
+1. Create a file in `src/pycodegate/rules/` and extend `AstRules` for a rule that reads a syntax tree.
+2. Implement `check_tree(self, tree, source, filename)` and return a list of diagnostics. Treat the shared tree as read-only. The inherited `check(source, filename)` also supports standalone callers.
 3. Register it in `src/pycodegate/rules/__init__.py`
 4. Add tests in `tests/rules/`
 

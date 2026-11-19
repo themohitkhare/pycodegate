@@ -43,8 +43,8 @@ uv run pycodegate . --verbose                   # dogfood on ourselves
 
 ## Adding Rules
 
-1. Create a new file in `src/pycodegate/rules/` extending `BaseRules`
-2. Implement `check(self, source: str, filename: str) -> list[Diagnostic]`
+1. For AST rules, extend `AstRules` (a `BaseRules` subclass) in `src/pycodegate/rules/`.
+2. Implement `check_tree(self, tree, source, filename)` to return diagnostics. The lint pass shares this read-only tree across rules. Standalone callers use the inherited `check(source, filename)`.
 3. Register in `src/pycodegate/rules/__init__.py`
 4. Add tests in `tests/rules/`
 
