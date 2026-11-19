@@ -22,7 +22,6 @@ from statistics import median
 
 ROOT = Path(__file__).resolve().parents[1]
 PINS = json.loads((ROOT / "benchmarks/scan_corpus.json").read_text())
-SCAN_FLAGS = ["--json", "--no-dead-code"]
 DEFAULT_PAIRS = 4
 SCAN_TIMEOUT_SECONDS = 600
 DOWNLOAD_TIMEOUT_SECONDS = 120
@@ -66,8 +65,8 @@ def prepare_workload(pin: dict, directory: Path) -> Path:
     return workload
 
 
-def scan(workload: Path, scanner_env: dict) -> tuple[float, dict]:
-    command = [sys.executable, "-m", "pycodegate", workload.name, *SCAN_FLAGS]
+def scan(workload: Path, scanner_env: dict, flags: list[str]) -> tuple[float, dict]:
+    command = [sys.executable, "-m", "pycodegate", workload.name, *flags]
     start = time.perf_counter()
     completed = subprocess.run(
         command,
@@ -83,13 +82,17 @@ def scan(workload: Path, scanner_env: dict) -> tuple[float, dict]:
         )
     output = json.loads(completed.stdout)
     del output["version"], output["elapsed_ms"]
+    for diagnostic in output["diagnostics"]:
+        path = Path(diagnostic["file_path"])
+        if path.is_relative_to(workload):
+            diagnostic["file_path"] = path.relative_to(workload.parent).as_posix()
     output["diagnostics"].sort(key=lambda diagnostic: json.dumps(diagnostic, sort_keys=True))
     return seconds, output
 
 
-def compare(workload: Path, environments: dict, pairs: int) -> dict:
-    _, reference = scan(workload, environments["baseline"])
-    _, candidate = scan(workload, environments["candidate"])
+def compare(workload: Path, environments: dict, pairs: int, flags: list[str]) -> dict:
+    _, reference = scan(workload, environments["baseline"], flags)
+    _, candidate = scan(workload, environments["candidate"], flags)
     if reference != candidate:
         raise ValueError(f"Warmup output differs for {workload.name}")
     samples = []
@@ -97,7 +100,7 @@ def compare(workload: Path, environments: dict, pairs: int) -> dict:
         order = list(environments) if index % 2 == 0 else list(reversed(environments))
         times = {}
         for label in order:
-            seconds, output = scan(workload, environments[label])
+            seconds, output = scan(workload, environments[label], flags)
             if output != reference:
                 raise ValueError(f"Output differs for {workload.name}, {label}, pair {index + 1}")
             times[label] = seconds
@@ -155,16 +158,17 @@ def run_benchmark(args, scratch: Path) -> dict:
         }
     workloads = scratch / "workloads"
     workloads.mkdir()
+    flags = ["--json"] if args.with_dead_code else ["--json", "--no-dead-code"]
     results = {}
     for package in args.packages:
         workload = prepare_workload(PINS[package], workloads)
         print(f"Benchmarking {workload.name}...", flush=True)
-        results[package] = {**PINS[package], **compare(workload, environments, args.pairs)}
+        results[package] = {**PINS[package], **compare(workload, environments, args.pairs, flags)}
     return {
         "started_at": args.started_at,
         "environment": machine_info(),
         "scanners": scanners,
-        "flags": SCAN_FLAGS,
+        "flags": flags,
         "hash_seed": 0,
         "pip_audit": False,
         "warmups_per_scanner": 1,
@@ -180,6 +184,7 @@ def main() -> None:
         "--candidate-ref", help="Git ref (default: snapshot of the working src tree)"
     )
     parser.add_argument("--pairs", type=int, default=DEFAULT_PAIRS)
+    parser.add_argument("--with-dead-code", action="store_true", help="Include the Vulture pass")
     parser.add_argument("--packages", nargs="+", choices=PINS, default=list(PINS))
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
